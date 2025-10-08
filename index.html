@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐧 Penguin Survival</title>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap');
+
+    /* ====== GLOBAL ====== */
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: "Outfit", sans-serif;
+      background: radial-gradient(circle at center, #021019 0%, #000 100%);
+      color: white;
+    }
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #000; /* solid black background so no gray shows */
+  z-index: 0;
+  filter: brightness(1);
+}
+
+    /* ====== VIGNETTE ====== */
+    #vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 60%, rgba(0,0,0,0.6) 100%);
+      z-index: 5;
+      opacity: 0.3;
+      animation: fadeIn 1s ease forwards;
+    }
+/* ====== HP BAR ====== */
+#hpbar {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  width: 220px;
+  height: 20px;
+  background: rgba(40, 0, 0, 0.7);
+  border: 1px solid rgba(255, 0, 0, 0.2);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 0 20px rgba(255, 0, 0, 0.15);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  animation: fadeIn 0.6s ease forwards;
+}
+
+#hpfill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff3030, #ff6060, #ff2a00);
+  box-shadow: 0 0 10px rgba(255, 40, 40, 0.5);
+  transition: width 0.25s ease;
+}
+
+#hptext {
+  position: fixed;
+  top: 48px;
+  left: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff0f0;
+  text-shadow: 0 0 6px rgba(255, 0, 0, 0.8);
+  letter-spacing: 0.4px;
+  pointer-events: none;
+  z-index: 100;
+  animation: fadeIn 0.6s ease forwards;
+}
+
+    /* ====== WAVE TEXT ====== */
+    #waveBanner {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 52px;
+      font-weight: 700;
+      color: white;
+      text-shadow: 0 0 20px rgba(0, 255, 255, 0.7);
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      z-index: 50;
+    }
+    #waveBanner.show { opacity: 1; }
+
+    /* ====== MENU ====== */
+    #menuOverlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, rgba(0, 0, 0, 0.7) 0%, #000 100%);
+      backdrop-filter: blur(8px);
+      animation: fadeIn 0.8s ease;
+      z-index: 100;
+    }
+
+    .panel {
+      background: rgba(20, 40, 60, 0.85);
+      border: 1px solid rgba(0, 200, 255, 0.3);
+      border-radius: 16px;
+      padding: 40px 60px;
+      text-align: center;
+      box-shadow: 0 0 25px rgba(0, 200, 255, 0.25);
+      animation: floatIn 0.8s ease;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-weight: 700;
+      font-size: 36px;
+      background: linear-gradient(90deg, #00d2ff, #32ffe4);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .panel p {
+      opacity: 0.85;
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    button {
+      margin-top: 12px;
+      background: linear-gradient(90deg, #00ccff, #00ffa8);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      padding: 12px 28px;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    button:hover {
+      transform: scale(1.08);
+      box-shadow: 0 0 15px rgba(0, 255, 200, 0.6);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+    @keyframes floatIn {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+html, body {
+  background: #000 !important;
+}
+#game, canvas {
+  background: #000 !important;
+}
+    
+  </style>
+</head>
+
+<body>
+  <!-- ====== HP Bar ====== -->
+  <div id="hpbar"><div id="hpfill"></div></div>
+  <div id="hptext">100 / 100</div>
+
+  <!-- ====== Wave Text ====== -->
+  <div id="waveBanner">WAVE 1</div>
+
+  <!-- ====== Game Canvas ====== -->
+  <canvas id="game"></canvas>
+  <div id="vignette"></div>
+
+  <!-- ====== Menu Overlay ====== -->
+  <div id="menuOverlay">
+    <div class="panel">
+      <h2>🐧 Penguin Survival</h2>
+      <p>Survive endless waves of polar bears.<br>Move with <b>WASD</b> and shoot with your mouse.</p>
+      <button id="startBtn">Start Game</button>
+    </div>
+  </div>
+
+<script type="module" src="game.js"></script>
+
+  <audio id="bgmusic" src="audio/game_theme.mp3" loop preload="auto"></audio>
+
+</body>
+</html>
